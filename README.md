@@ -46,23 +46,37 @@ VS Code предложит установить рекомендованные �
 
 ## Сборка и запуск в VS Code
 
-1. При первом открытии CMake Tools спросит про **Kit** (набор компилятора). Выбери
-   `Visual Studio Build Tools 2022 Release - amd64`. Если не спросил: `Ctrl+Shift+P` → `CMake: Select a Kit`.
-2. Сборка: `F7` (или `Ctrl+Shift+P` → `CMake: Build`).
-3. Запуск: `Shift+F5` (`CMake: Run Without Debugging`).
-4. Запуск под отладчиком: `Ctrl+F5` (`CMake: Debug`). Поставь точку останова кликом слева от номера строки.
+При первом открытии CMake Tools спрашивает про Kit. Слово Kit здесь означает выбранный компилятор. Выбери `Visual Studio Build Tools 2026 Release - amd64`. Если вопрос не появился, нажми `Ctrl+Shift+P` и выполни `CMake: Select a Kit`. Год в названии совпадает с установленными Build Tools.
 
-Должно напечататься `Hello, Battleship!`.
+`F7` только собирает программу. Команда называется `CMake: Build`. Расширение сначала сохраняет открытые файлы. CMake читает `CMakeLists.txt` и готовит папку `build/` под выбранный Kit. Компилятор MSVC компилирует `src/console/main.cpp`. Линкер записывает результат в `build/Debug/battleship_console.exe`. В панели Output должна появиться строка `Build finished with exit code 0`. Текст ошибки компилятора появляется там же. Пока этой строки нет, нового exe нет.
 
-Все результаты сборки лежат в папке `build/` — она в `.gitignore`, в git её не коммитим.
+`Shift+F5` запускает этот exe под отладчиком, если отладка ещё не идёт. Команда называется `CMake: Debug`. Перед запуском расширение собирает проект ещё раз, если исходники новее exe. Отладчик загружает `battleship_console.exe`. В Debug Console сначала идут строки `Loaded ...dll`. Это список библиотек, которые Windows подключила к процессу. Затем печатается вывод программы. Для стартового `main.cpp` это `Hello, Battleship!`. В конце стоит `exited with code 0`. Код `0` означает, что `main` дошёл до `return 0`. Точку останова ставят кликом слева от номера строки. Пока программа стоит на точке, `F10` выполняет следующую строку. `F11` заходит внутрь функции. `F5` продолжает выполнение до следующей точки или до конца. Повторное `Shift+F5` во время такой паузы останавливает отладку.
+
+`Ctrl+Shift+F5` запускает тот же exe без отладчика. Команда называется `CMake: Run Without Debugging`. Точки останова не срабатывают. Вывод программы идёт в терминал.
+
+Папка `build/` в `.gitignore`. Её не коммитят.
 
 ## Сборка из терминала (если нужно)
 
+Запускай команды из корня проекта. В этой папке лежит `CMakeLists.txt`.
+
 ```
 cmake -S . -B build
+```
+
+`cmake -S . -B build` запускает программу CMake. Флаг `-S .` задаёт папку с исходниками. CMake читает в ней `CMakeLists.txt`. Флаг `-B build` задаёт папку, куда CMake записывает файлы проекта Visual Studio. CMake выбирает генератор `Visual Studio 18 2026`. Генератор готовит проект для компилятора MSVC. В VS Code этот компилятор называется Kit `Visual Studio Build Tools 2026 Release - amd64`. Следующая команда компилирует `src/console/main.cpp`.
+
+```
 cmake --build build
+```
+
+`cmake --build build` запускает программу CMake. CMake вызывает MSBuild. MSBuild запускает компилятор MSVC `cl.exe` для `src/console/main.cpp`. `CMakeLists.txt` задаёт стандарт C++17. Для MSVC `CMakeLists.txt` задаёт флаги `/W4`, `/utf-8` и `/permissive-`. Линкер `link.exe` записывает `build\Debug\battleship_console.exe`. Без флага `--config` MSBuild собирает конфигурацию Debug.
+
+```
 build\Debug\battleship_console.exe
 ```
+
+Терминал запускает `build\Debug\battleship_console.exe`. Windows загружает этот exe. Отладчик не подключается. Вывод программы идёт в этот терминал.
 
 ## Структура
 
