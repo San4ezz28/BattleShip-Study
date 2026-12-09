@@ -3,7 +3,34 @@
 
 const int kBoardSize = 10;
 
-using Grid = std::array<std::array<char, kBoardSize>, kBoardSize>;
+enum class Cell {
+    Empty, 
+    Ship,
+    Hit,
+    Miss
+};
+
+
+
+using Grid = std::array<std::array<Cell, kBoardSize>, kBoardSize>;
+
+char toChar(Cell cell, bool showShips) {
+    switch (cell){
+        case Cell::Empty: return '.';
+
+        case Cell::Ship: 
+            if (showShips)
+            {
+                return '#';
+            }
+            return '.';
+        
+        case Cell::Hit: return 'X';
+        case Cell::Miss: return 'o';
+    
+    }
+    return '?';
+}
 void printGrid(const Grid& grid) {
     
     int rowNumber;
@@ -18,7 +45,7 @@ void printGrid(const Grid& grid) {
         if (rowNumber < 10) { std::cout << ' ';}
         std:: cout << rowNumber << ' ';
         for (int i = 0; i<kBoardSize; i++) {
-        std::cout <<grid[j][i]<<' ';
+        std::cout <<toChar(grid[j][i], true)<<' ';
         }
 
         std::cout <<"\n";
@@ -34,7 +61,7 @@ Grid makeEmptyGrid(void) {
         for (int row = 0; row < kBoardSize; row++) {
 
         for (int col = 0; col< kBoardSize; col++) {
-            grid[row][col] = '.';
+            grid[row][col] = Cell::Empty;
 
         }
     }
@@ -46,8 +73,8 @@ int main()
 
     Grid grid = makeEmptyGrid();
     
-    grid[0][0] = '#';
-    grid[4][1] = '#';
+    grid[0][0] = Cell::Ship;
+    grid[4][1] = Cell::Ship;
 
     printGrid(grid);
 
